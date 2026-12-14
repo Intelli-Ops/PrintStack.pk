@@ -1,0 +1,12 @@
+# Secrets: never commit real env files (web/.env.example is the safe template)
+.env*
+!.env.example
+
+# Browser-testing leftovers
+.playwright-mcp/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json

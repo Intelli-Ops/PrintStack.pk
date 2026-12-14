@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* PrintStack brand colours, taken from the logo. Use them as bg-brand-600, text-ink, etc. */
+@theme {
+  --color-brand-50: #f6f2fe;
+  --color-brand-100: #ece4fc;
+  --color-brand-200: #d9cbf7;
+  --color-brand-300: #b9a2ec;
+  --color-brand-400: #8c6fd4;
+  --color-brand-500: #6d45c7;
+  --color-brand-600: #5b2fb5;
+  --color-brand-700: #4a2596;
+  --color-brand-800: #3a1d75;
+  --color-brand-900: #2a1150;
+  --color-ink: #1c1530;
+  --color-muted: #6b6480;
+  --color-line: #e7e2f0;
+  --color-canvas: #f8f6fc;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
