@@ -12,6 +12,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "create-owner": "tsx --env-file=.env.local scripts/create-owner.ts",
+    "seed:catalogue": "tsx --env-file=.env.local scripts/seed-catalogue.ts",
+    "test": "tsx --test src/lib/pricing.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

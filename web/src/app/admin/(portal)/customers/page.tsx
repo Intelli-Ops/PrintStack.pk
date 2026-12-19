@@ -19,7 +19,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
     <>
       <PageHeader title="Customers" description="Customers sign up on the website and verify their email with a code." />
       <SearchBox defaultValue={query} placeholder="Search name, email, phone or CNIC" />
-      <Card className="overflow-x-auto p-0 sm:p-0">
+      <Card className="overflow-x-auto p-0! sm:p-0!">
         {rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted">{query ? "No customers match your search." : "No customers yet."}</p>
         ) : (

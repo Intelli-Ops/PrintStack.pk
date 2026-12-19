@@ -13,7 +13,7 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
     <Link href={href} className={cx("inline-flex", className)} aria-label="PrintStack.pk home">
-      <Image src="/logo.png" alt="PrintStack.pk" width={1732} height={446} priority className="h-full w-auto" />
+      <Image src="/logo.svg" alt="PrintStack.pk" width={1732} height={446} priority className="h-full w-auto" />
     </Link>
   );
 }

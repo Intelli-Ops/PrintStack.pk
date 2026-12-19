@@ -24,7 +24,6 @@ export function AuthShell({
       points: [
         "Boxes, bags, cards and labels for your business",
         "See your design in 3D before you pay",
-        "Printed by trusted partners, delivered to your door",
       ],
     },
     vendor: {
@@ -43,7 +42,7 @@ export function AuthShell({
         <div className="absolute -right-24 -top-24 size-96 rounded-full bg-brand-600/40 blur-3xl" />
         <div className="absolute -bottom-32 -left-16 size-96 rounded-full bg-brand-500/30 blur-3xl" />
         <div className="relative flex items-center gap-3">
-          <Image src="/logo-mark.png" alt="" width={48} height={48} className="rounded-lg bg-white/95 p-1.5" />
+          <Image src="/logo-mark.svg" alt="" width={48} height={48} className="rounded-lg bg-white/95 p-1.5" />
           <span className="text-xl font-extrabold tracking-tight">
             Print<span className="text-brand-300">Stack</span>
             <span className="font-medium text-brand-300">.pk</span>

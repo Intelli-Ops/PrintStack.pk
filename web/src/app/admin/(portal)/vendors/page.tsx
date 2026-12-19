@@ -24,7 +24,7 @@ export default async function VendorsPage({ searchParams }: PageProps<"/admin/ve
         actions={<ButtonLink href="/admin/vendors/new">Add vendor</ButtonLink>}
       />
       <SearchBox defaultValue={query} placeholder="Search name, city or email" />
-      <Card className="overflow-x-auto p-0 sm:p-0">
+      <Card className="overflow-x-auto p-0! sm:p-0!">
         {rows.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted">{query ? "No vendors match your search." : "No vendors yet."}</p>
         ) : (

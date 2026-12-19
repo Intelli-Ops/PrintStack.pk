@@ -1,11 +1,13 @@
 /**
- * Database tables for PrintStack (Module 1: accounts and login).
+ * Database tables for PrintStack (Module 1: accounts and login, Module 2: catalogue).
  *
  * After changing this file run:
  *   npm run db:generate   -> writes a new SQL migration into /drizzle
  *   npm run db:migrate    -> applies it to the database in DATABASE_URL
  */
+import { relations } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -181,7 +183,126 @@ export const auditLogs = pgTable(
   (t) => [index("audit_logs_target_idx").on(t.targetUserId)],
 ).enableRLS();
 
+/* ───────────────────────── Catalogue (Module 2) ─────────────────────────
+ * Category -> sub-category -> product -> options -> option values.
+ * All money is stored as whole paisa (Rs 3.50 = 350), so there are no rounding errors.
+ */
+
+/** 3D shape used for the preview in Module 3. "flat" is for cards, flyers, labels... */
+export const mockupShape = pgEnum("mockup_shape", ["flat", "pizza_box", "folding_box", "mailer_box", "paper_bag", "cup"]);
+
+/** Categories and sub-categories. A sub-category is a row with a parent; there are only two levels. */
+export const categories = pgTable(
+  "categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    parentId: uuid("parent_id").references((): AnyPgColumn => categories.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    /** Used in the page address: /category/pizza-boxes. Doesn't change when renamed, so links keep working. */
+    slug: text("slug").notNull(),
+    /** File path in the Supabase "public-assets" bucket. */
+    imagePath: text("image_path"),
+    position: integer("position").default(0).notNull(),
+    isHidden: boolean("is_hidden").default(false).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("categories_slug_unique").on(t.slug), index("categories_parent_idx").on(t.parentId)],
+).enableRLS();
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Always a sub-category. */
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    description: text("description").default("").notNull(),
+    /** File paths in the "public-assets" bucket. The first one is the main photo. */
+    images: text("images").array().default([]).notNull(),
+    mockupShape: mockupShape("mockup_shape").default("flat").notNull(),
+    /** Price of one piece before option extras. */
+    basePricePaisa: integer("base_price_paisa").notNull(),
+    minQuantity: integer("min_quantity").notNull(),
+    /** Minimum 100 with step 50 allows 100, 150, 200... */
+    quantityStep: integer("quantity_step").default(1).notNull(),
+    leadTimeDays: integer("lead_time_days").notNull(),
+    isHidden: boolean("is_hidden").default(false).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("products_slug_unique").on(t.slug), index("products_category_idx").on(t.categoryId)],
+).enableRLS();
+
+/** A choice on a product, e.g. "Size". Required options start on their first value. */
+export const productOptions = pgTable(
+  "product_options",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    isRequired: boolean("is_required").default(true).notNull(),
+    position: integer("position").default(0).notNull(),
+  },
+  (t) => [index("product_options_product_idx").on(t.productId)],
+).enableRLS();
+
+/** One value of an option, e.g. "12 inch", and what it adds to the price of each piece. */
+export const productOptionValues = pgTable(
+  "product_option_values",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    optionId: uuid("option_id")
+      .notNull()
+      .references(() => productOptions.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    /** Can be negative (a cheaper choice). */
+    extraPricePaisa: integer("extra_price_paisa").default(0).notNull(),
+    position: integer("position").default(0).notNull(),
+  },
+  (t) => [index("product_option_values_option_idx").on(t.optionId)],
+).enableRLS();
+
+/** "From 1,001 pieces: 5% off". The highest matching row applies. */
+export const quantityDiscounts = pgTable(
+  "quantity_discounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    minQuantity: integer("min_quantity").notNull(),
+    /** Hundredths of a percent: 5% = 500, 2.5% = 250. */
+    discountBps: integer("discount_bps").notNull(),
+  },
+  (t) => [uniqueIndex("quantity_discounts_product_qty_unique").on(t.productId, t.minQuantity)],
+).enableRLS();
+
+export const productsRelations = relations(products, ({ one, many }) => ({
+  category: one(categories, { fields: [products.categoryId], references: [categories.id] }),
+  options: many(productOptions),
+  discounts: many(quantityDiscounts),
+}));
+export const productOptionsRelations = relations(productOptions, ({ one, many }) => ({
+  product: one(products, { fields: [productOptions.productId], references: [products.id] }),
+  values: many(productOptionValues),
+}));
+export const productOptionValuesRelations = relations(productOptionValues, ({ one }) => ({
+  option: one(productOptions, { fields: [productOptionValues.optionId], references: [productOptions.id] }),
+}));
+export const quantityDiscountsRelations = relations(quantityDiscounts, ({ one }) => ({
+  product: one(products, { fields: [quantityDiscounts.productId], references: [products.id] }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type Vendor = typeof vendors.$inferSelect;
 export type Role = (typeof userRole.enumValues)[number];
 export type OtpPurpose = (typeof otpPurpose.enumValues)[number];
+export type Category = typeof categories.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type MockupShape = (typeof mockupShape.enumValues)[number];

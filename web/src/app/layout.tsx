@@ -6,7 +6,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "PrintStack.pk — Printing made effortless", template: "%s · PrintStack.pk" },
-  description: "Order printed boxes, bags, cards and more online. Printed by partner vendors, delivered across Pakistan.",
+  description: "Order printed boxes, bags, cards and more online, delivered across Pakistan.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

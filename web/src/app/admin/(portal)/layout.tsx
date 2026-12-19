@@ -13,6 +13,8 @@ export const metadata: Metadata = { robots: { index: false } };
 
 const nav = [
   { href: "/admin", label: "Overview", exact: true },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/categories", label: "Categories" },
   { href: "/admin/vendors", label: "Vendors" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/account", label: "My account" },

@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { CategoryGrid } from "@/components/catalogue";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ButtonLink } from "@/components/ui";
+import { getCategoryTree } from "@/lib/catalogue";
 
-const categories = ["Pizza & food boxes", "Paper bags", "Business cards", "Stickers & labels", "Flyers", "Packaging tape"];
-
-export default function HomePage() {
+export default async function HomePage() {
+  const categories = await getCategoryTree();
   return (
     <>
       <SiteHeader />
@@ -16,37 +17,24 @@ export default function HomePage() {
               Custom printing for your business, delivered across Pakistan.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted">
-              Upload your design, see it in 3D, pay online, and we&apos;ll get it printed by a trusted partner and delivered
-              to your door.
+              Upload your design, see it in 3D, pay online, and get it delivered to your door.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/register">Create a free account</ButtonLink>
-              <ButtonLink href="/login" variant="secondary">
-                Log in
+              <ButtonLink href="/search">Browse products</ButtonLink>
+              <ButtonLink href="/register" variant="secondary">
+                Create a free account
               </ButtonLink>
             </div>
           </div>
         </section>
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="text-lg font-bold text-ink">What you&apos;ll be able to order</h2>
-          <p className="mt-1 text-sm text-muted">The full catalogue arrives with Module 2.</p>
-          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {categories.map((c) => (
-              <li key={c} className="rounded-xl bg-canvas p-6 text-sm font-semibold text-ink ring-1 ring-line">
-                {c}
-              </li>
-            ))}
-          </ul>
-        </section>
+        {categories.length > 0 && (
+          <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+            <h2 className="mb-6 text-2xl font-bold tracking-tight text-ink">What would you like to print?</h2>
+            <CategoryGrid categories={categories} />
+          </section>
+        )}
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-muted sm:px-6">
-          <span>© PrintStack.pk</span>
-          <Link href="/vendor/login" className="hover:text-ink">
-            Vendor login
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

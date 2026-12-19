@@ -18,6 +18,9 @@ function portalFor(pathname: string): Portal | null {
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
+  // Form actions check the login themselves and redirect properly. Redirecting them here would
+  // crash the page, e.g. when the user logged out in another tab.
+  if (request.method === "POST" && request.headers.has("next-action")) return NextResponse.next();
 
   const portal = portalFor(pathname);
   if (!portal || request.cookies.has(COOKIE_NAMES[portal])) return NextResponse.next();

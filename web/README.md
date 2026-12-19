@@ -1,7 +1,7 @@
 # PrintStack.pk — website
 
 Next.js (TypeScript) app with three portals: customers (`/`), vendors (`/vendor`) and admins (`/admin`).
-This is **Module 1: accounts and login** from the SRS (v1.1).
+Built so far from the SRS (v1.1): **Module 1: accounts and login** and **Module 2: catalogue**.
 
 ## Run it on your computer
 
@@ -16,6 +16,7 @@ npm run db:local
 # Terminal 2:
 npm run db:migrate     # creates/updates the tables
 npm run create-owner -- --email you@example.com --name "Your Name"   # first time only
+npm run seed:catalogue # optional: sample categories and products (only if the catalogue is empty)
 npm run dev            # http://localhost:3000
 ```
 
@@ -26,6 +27,8 @@ the codes are printed in Terminal 2 (look for `EMAIL (dev mode, not sent)`).
 
 | Page | Who |
 | --- | --- |
+| `/`, `/category/...`, `/product/...`, `/search` | Everyone |
+| `/admin/products`, `/admin/categories` | Admins |
 | `/register`, `/login`, `/forgot-password`, `/account` | Customers |
 | `/vendor/login`, `/vendor/forgot-password`, `/vendor` | Vendors (accounts are created by an admin) |
 | `/admin/login`, `/admin`, `/admin/vendors`, `/admin/customers`, `/admin/admins` | Admins (`/admin/admins` is owner only) |
@@ -43,6 +46,19 @@ the codes are printed in Terminal 2 (look for `EMAIL (dev mode, not sent)`).
 | Every page and action checks the login on the server | `src/lib/auth/dal.ts` |
 
 All the numbers are in `src/lib/auth/config.ts`.
+
+## How the catalogue works (Module 2 rules)
+
+| Rule | Where in the code |
+| --- | --- |
+| Price = (base price + option extras) x quantity - quantity discount | `src/lib/pricing.ts`, tested in `src/lib/pricing.test.ts` |
+| Money is stored as whole paisa (Rs 3.50 = 350), so there are no rounding errors | `src/db/schema.ts` |
+| Two levels only: category and sub-category. Products belong to a sub-category | `src/app/actions/catalogue.ts` |
+| A category with anything inside it can be hidden but not deleted | `deleteCategory` in `src/app/actions/catalogue.ts` |
+| Customer pages are cached; every admin change refreshes them straight away | `src/lib/catalogue.ts` |
+| Photos are shrunk in the browser, checked on the server and saved in Supabase Storage (2 MB limit) | `src/components/forms/photo-picker.tsx`, `src/lib/storage.ts` |
+
+Photo uploads need `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env.local`, even with the local database.
 
 ## Folder map
 
@@ -62,6 +78,7 @@ scripts/               create-owner and the local database
 1. **Supabase**: create a project → *Project Settings → Database → Connection string*.
    Put the *Transaction pooler* URI (port 6543) in `DATABASE_URL` and the *Session pooler* URI (port 5432)
    in `DATABASE_URL_MIGRATE` in `.env.local`. Then run `npm run db:migrate` and `npm run create-owner`.
+   The build reads the catalogue, so run the migrations before `npm run build` or deploying.
 2. **Brevo**: create a free account → verify a sender email (*Senders, domains & dedicated IPs*) →
    create an API key (*SMTP & API → API keys*). Set `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME`.
 3. Make a new `AUTH_SECRET` for each environment (command is in `.env.example`).
@@ -75,6 +92,8 @@ See `.env.example` for every setting.
 | `npm run dev` | Start the website in development mode |
 | `npm run build` | Check that everything compiles for production |
 | `npm run lint` / `npm run typecheck` | Find mistakes |
+| `npm test` | Check the price calculation |
+| `npm run seed:catalogue` | Add sample products to an empty catalogue |
 | `npm run db:generate` | Create a migration after editing `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to the database in `.env.local` |
 | `npm run db:studio` | Browse the database in your browser |
